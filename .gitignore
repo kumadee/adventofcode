@@ -18,3 +18,4 @@ Cargo.lock
 2023/day-n
 
 **/__pycache__/
+*.log

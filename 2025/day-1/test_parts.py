@@ -1,7 +1,7 @@
+from typing import cast
+
 import part1
 import part2
-
-from typing import List, cast
 
 
 def test_part1():
@@ -16,7 +16,7 @@ def test_part1():
         L99
         R14
         L82""".strip().splitlines()
-    test_input = cast(List[str], test_input)
+    test_input = cast(list[str], test_input)
     expected_output = 3
     assert part1.solve(test_input) == expected_output
 
@@ -25,7 +25,7 @@ def test_part2_only_left_and_zero_is_not_reached():
     test_input = """
         L38
         L2""".strip().splitlines()
-    test_input = cast(List[str], test_input)
+    test_input = cast(list[str], test_input)
     expected_output = 0
     assert part1.solve(test_input) == expected_output
 
@@ -34,7 +34,7 @@ def test_part2_only_right_and_zero_is_not_reached():
     test_input = """
         R38
         R2""".strip().splitlines()
-    test_input = cast(List[str], test_input)
+    test_input = cast(list[str], test_input)
     expected_output = 0
     assert part1.solve(test_input) == expected_output
 
@@ -52,7 +52,7 @@ def test_part2():
         R14
         L82
         L184""".strip().splitlines()
-    test_input = cast(List[str], test_input)
+    test_input = cast(list[str], test_input)
     expected_output = 8
     assert part2.solve(test_input) == expected_output
 

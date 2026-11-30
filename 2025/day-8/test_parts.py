@@ -1,8 +1,7 @@
+from typing import cast
+
 import part1
 import part2
-
-from typing import List, cast
-
 import pytest
 
 
@@ -29,7 +28,7 @@ def test_part1():
 984,92,344
 425,690,689
         """.strip().splitlines()
-    test_input = cast(List[str], test_input)
+    test_input = cast(list[str], test_input)
     expected_output = 40
     assert part1.solve(test_input, 10) == expected_output
 
@@ -38,7 +37,7 @@ def test_part1():
 def test_part2():
     test_input = """
         """.strip().splitlines()
-    test_input = cast(List[str], test_input)
+    test_input = cast(list[str], test_input)
     expected_output = 0
     assert part2.solve(test_input) == expected_output
 

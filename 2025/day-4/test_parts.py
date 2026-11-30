@@ -1,9 +1,7 @@
+from typing import cast
+
 import part1
 import part2
-
-from typing import List, cast
-
-import pytest
 
 
 def test_part1():
@@ -18,7 +16,7 @@ def test_part1():
 @.@@@.@@@@
 .@@@@@@@@.
 @.@.@@@.@.""".splitlines()
-    test_input = cast(List[str], test_input)
+    test_input = cast(list[str], test_input)
     expected_output = 13
     assert part1.solve(test_input) == expected_output
 
@@ -38,7 +36,7 @@ def test_part1_with_example():
 ..........
 .@.@.@.@.@
 ..........""".splitlines()
-    test_input = cast(List[str], test_input)
+    test_input = cast(list[str], test_input)
     expected_output = 13 + 5
     assert part1.solve(test_input) == expected_output
 
@@ -55,7 +53,7 @@ def test_part2():
 @.@@@.@@@@
 .@@@@@@@@.
 @.@.@@@.@.""".splitlines()
-    test_input = cast(List[str], test_input)
+    test_input = cast(list[str], test_input)
     expected_output = 43
     assert part2.solve(test_input) == expected_output
 

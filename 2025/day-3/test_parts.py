@@ -1,7 +1,7 @@
+from typing import cast
+
 import part1
 import part2
-
-from typing import List, cast
 
 
 def test_part1():
@@ -12,7 +12,7 @@ def test_part1():
         818181911112111
         818181811112111
     """.strip().splitlines()
-    test_input = cast(List[str], test_input)
+    test_input = cast(list[str], test_input)
     expected_output = 357 + 88
     assert part1.solve(test_input) == expected_output
 
@@ -25,7 +25,7 @@ def test_part2():
         818181911112111
         818181811112111
     """.strip().splitlines()
-    test_input = cast(List[str], test_input)
+    test_input = cast(list[str], test_input)
     expected_output = 3121910778619 + 888811112111
     assert part2.solve(test_input) == expected_output
 
@@ -34,7 +34,7 @@ def test_part2_with_example1():
     test_input = """
         9454527354735656537472876857246747554763445832354347645346455852255465346827664554778667358636366668
     """.strip().splitlines()
-    test_input = cast(List[str], test_input)
+    test_input = cast(list[str], test_input)
     expected_output = 9888_8888_6668
     assert part2.solve(test_input) == expected_output
 
@@ -43,7 +43,7 @@ def test_part2_with_example2():
     test_input = """
         5966546654588755548354591946657465889859765969657756889447669666979883895847755487857956955568577855
     """.strip().splitlines()
-    test_input = cast(List[str], test_input)
+    test_input = cast(list[str], test_input)
     expected_output = 9999_9999_9999
     assert part2.solve(test_input) == expected_output
 

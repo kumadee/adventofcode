@@ -10,9 +10,9 @@ def find_N_most_common_ids(ids: Iterable[str], N: int) -> list[int]:
         frequency[id] = frequency.get(id, 0) + 1
     most_common_ids: list[int] = []
     for i in range(N):
-        max_value: str = min(frequency, key=lambda k: frequency.get(k, 0))
-        most_common_ids.append(int(max_value))
-        frequency.pop(max_value)
+        min_value: str = min(frequency, key=lambda k: frequency.get(k, 0))
+        most_common_ids.append(int(min_value))
+        frequency.pop(min_value)
     return most_common_ids
 
 

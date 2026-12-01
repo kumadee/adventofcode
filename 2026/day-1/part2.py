@@ -17,5 +17,6 @@ def find_N_most_common_ids(ids: Iterable[str], N: int) -> list[int]:
 
 
 def solve(data: list[str]) -> int:
-    three_most_common_ids = find_N_most_common_ids(data, 3)
+    container_ids = (x.strip() for x in data)
+    three_most_common_ids = find_N_most_common_ids(container_ids, 3)
     return reduce(lambda x, y: x * y, three_most_common_ids)

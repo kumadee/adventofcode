@@ -1,2 +1,2 @@
-def solve(data: list[str]) -> int:
+def solve(data: tuple[str, ...]) -> int:
     return 0

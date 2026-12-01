@@ -1,2 +1,2 @@
-def solve(data: list[str]) -> None:
-    pass
+def solve(data: list[str]) -> int:
+    return 0

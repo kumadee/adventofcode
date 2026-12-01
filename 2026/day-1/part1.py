@@ -1,6 +1,8 @@
 from collections.abc import Iterable
 from functools import reduce
 
+# import heapq
+
 
 def find_N_most_common_ids(ids: Iterable[str], N: int) -> list[int]:
     frequency: dict[str, int] = {}
@@ -13,6 +15,14 @@ def find_N_most_common_ids(ids: Iterable[str], N: int) -> list[int]:
         max_value: str = max(frequency, key=lambda k: frequency.get(k, 0))
         most_common_ids.append(int(max_value))
         frequency.pop(max_value)
+    # below implementation with heap queue is not faster.
+    # above is O(3n) which is faster than O(nlog n)
+    # most_common_ids: list[int] = [
+    #    int(id)
+    #    for id in heapq.nlargest(
+    #        N, frequency, key=lambda k: frequency.get(k, 0)
+    #    )
+    # ]
     return most_common_ids
 
 

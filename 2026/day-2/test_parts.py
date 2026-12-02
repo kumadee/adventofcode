@@ -27,7 +27,7 @@ def test_part1(program: str, expected_output: int):
     ),
 )
 def test_part2(program: str, expected_output: int):
-    assert part2.solve(program) == expected_output
+    assert part2.solve(program)[0] == expected_output
 
 
 def test_solve_complete_input_part1():
@@ -35,6 +35,6 @@ def test_solve_complete_input_part1():
     assert part1.solve(input_data) == 3400
 
 
-# def test_solve_complete_input_part2():
-#    input_data = testhelper.read_input_file()
-#    assert part2.solve(input_data) == 0
+def test_solve_complete_input_part2():
+    input_data = testhelper.read_input_file()
+    assert part2.solve(input_data)[0] == 5599

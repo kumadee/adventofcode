@@ -1,4 +1,6 @@
-type Point = tuple[int, int]
+from collections import namedtuple
+
+Point = namedtuple("Point", ("x", "y"))
 MAX_ROWS = 0
 MAX_COLUMNS = 0
 
@@ -12,7 +14,7 @@ def find_tree_coordinates(data: str) -> set[Point]:
     for y, row in enumerate(grid):
         for x, column in enumerate(row):
             if column == "#":
-                trees.add((x, y))
+                trees.add(Point(x, y))
     return trees
 
 
@@ -29,23 +31,23 @@ def count_squares(trees: set[Point]) -> int:
             # (dx, dy) turned 90 deg is (-dy, dx)
             # dx = how far right
             # dy = how far down
-            dx = point_b[0] - point_a[0]
-            dy = point_b[1] - point_a[1]
+            dx = point_b.x - point_a.x
+            dy = point_b.y - point_a.y
             # ignore duplicate counting of squares
             if dx <= 0 or dy < 0:
                 continue
-            point_c = (point_b[0] - dy, point_b[1] + dx)
-            point_d = (point_a[0] - dy, point_a[1] + dx)
+            point_c = Point(point_b.x - dy, point_b.y + dx)
+            point_d = Point(point_a.x - dy, point_a.y + dx)
 
             # print(f"{point_a=},{point_b=},{point_c=},{point_d=}")
             # print(f"{dx=},{dy=}")
 
             # ignore off map points, they will not exist
             if (
-                0 > point_c[0] >= MAX_COLUMNS
-                or 0 > point_c[1] >= MAX_ROWS
-                or 0 > point_d[0] >= MAX_COLUMNS
-                or 0 > point_d[1] >= MAX_ROWS
+                0 > point_c.x >= MAX_COLUMNS
+                or 0 > point_c.y >= MAX_ROWS
+                or 0 > point_d.x >= MAX_COLUMNS
+                or 0 > point_d.y >= MAX_ROWS
             ):
                 continue
 

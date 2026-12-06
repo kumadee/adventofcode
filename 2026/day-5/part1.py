@@ -43,6 +43,6 @@ def solve(data: tuple[str, ...]) -> int:
     results = set()
     for operation in raw_operations:
         result = handle_operation(operation)
-        print(f"{operation=}, {result=}")
+        # print(f"{operation=}, {result=}")
         results.add(result)
     return sum(results)

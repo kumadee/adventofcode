@@ -69,6 +69,7 @@ def solve(
             corners[k] = v
 
     sq_grid_length = int(math.sqrt(len(light_ids)))
+    print(f"{sq_grid_length=}")
     corner_ids: list[str] = list(corners.keys())
     corner_0 = corner_ids[0]
     visited_distances_corner_0 = bfs_distances(light_ids, corner_0)
@@ -80,6 +81,10 @@ def solve(
             break
     visited_distances_corner_1 = bfs_distances(light_ids, corner_1)
 
+    print(f"{corner_0=}, {corner_1=}")
+    print(f"{visited_distances_corner_0=}")
+    print(f"{visited_distances_corner_1=}")
+
     # find row, column for the local grid with corner 0 as origin (0,0)
     for k in known_positions:
         d0 = visited_distances_corner_0[k]
@@ -87,6 +92,8 @@ def solve(
 
         light_ids[k].row = math.ceil((d0 + d1 - sq_grid_length + 1) / 2)
         light_ids[k].column = math.ceil((d0 - d1 + sq_grid_length - 1) / 2)
+
+    print(f"{light_ids=}")
 
     for swap, sign_row, sign_col in product([False, True], [+1, -1], [+1, -1]):
         position_1 = orient(light_ids["1"], swap, sign_row, sign_col)

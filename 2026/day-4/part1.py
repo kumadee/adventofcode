@@ -1,11 +1,6 @@
 import math
-from itertools import permutations
 
 UNKNOWN_INSTRUCTION = "?"
-
-
-def get_permutations(instructions: str):
-    return ["".join(p) for p in permutations(instructions)]
 
 
 def split_string(barcode: str, chunk_size: int) -> list[str]:

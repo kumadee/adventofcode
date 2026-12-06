@@ -19,7 +19,7 @@ def test_part2():
 
 def test_solve_complete_input_part1():
     input_data = testhelper.read_input_file()
-    assert part1.solve(input_data) == 1676
+    assert part1.solve(input_data) == "1676"
 
 
 @pytest.mark.skip(reason="Not yet implemented")

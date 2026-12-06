@@ -10,8 +10,8 @@ class LightNode:
     #    self.connected: set[str] = connected
 
 
-def solve(data: tuple[str, ...]) -> int:
-    light_ids = {}
+def solve(data: tuple[str, ...]) -> str:
+    light_ids: dict[str, LightNode] = {}
 
     for line in data:
         ids = line.split("-")

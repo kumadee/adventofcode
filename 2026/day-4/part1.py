@@ -1,6 +1,5 @@
 import math
 from itertools import permutations
-from re import U
 
 UNKNOWN_INSTRUCTION = "?"
 

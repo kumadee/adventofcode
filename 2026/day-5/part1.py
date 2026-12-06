@@ -1,14 +1,13 @@
+from collections.abc import Iterable
 from itertools import product
 
 
-def get_combinations(operations: tuple[str, ...], max_length: int) -> tuple[str, ...]:
-    return tuple(
-        [
-            " ".join(c)
-            for r in range(1, max_length + 1)
-            for c in product(operations, repeat=r)
-            # if c[0].strip("[]").isdigit()
-        ]
+def get_combinations(operations: tuple[str, ...], max_length: int) -> Iterable[str]:
+    return (
+        " ".join(c)
+        for r in range(1, max_length + 1)
+        for c in product(operations, repeat=r)
+        if c[0][1:2].isdigit()  # operation starts with digit
     )
 
 
@@ -44,6 +43,6 @@ def solve(data: tuple[str, ...]) -> int:
     results = set()
     for operation in raw_operations:
         result = handle_operation(operation)
-        # print(f"{operation=}, {result=}")
+        print(f"{operation=}, {result=}")
         results.add(result)
     return sum(results)

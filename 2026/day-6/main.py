@@ -8,7 +8,12 @@ def main():
         input_data = tuple(x.strip() for x in f)
     answer = part1.solve(input_data)
     print(f"Part 1 answer: {answer}")
-    answer = part2.solve(input_data)
+    known_positions = {
+        "1": (47, 30),
+        "2": (29, 59),
+        "3": (56, 35),
+    }
+    answer = part2.solve(input_data, "2026", known_positions) == ""
     print(f"Part 2 answer: {answer}")
 
 

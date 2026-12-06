@@ -36,7 +36,8 @@ def handle_operation(raw_ops: str) -> int:
 
 
 def solve(data: tuple[str, ...]) -> int:
-    raw_operations = get_combinations(data, 3)
+    num_of_button_presses = 3
+    raw_operations = get_combinations(data, num_of_button_presses)
     results = set()
     for operation in raw_operations:
         result = handle_operation(operation)

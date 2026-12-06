@@ -12,26 +12,29 @@ def get_combinations(operations: tuple[str, ...], max_length: int) -> tuple[str,
     )
 
 
+def apply(operation: str, value: int) -> int:
+    if "->" in operation:
+        a, b = operation.split("->", 1)
+        return int(str(value).replace(a, b))
+    elif operation.startswith("*"):
+        return value * int(operation[1:])
+    elif operation.startswith("/"):
+        return int(value / int(operation[1:]))
+    elif operation == "oct":
+        return int(f"{value:o}")
+    elif operation == "bksp":
+        return int(value / 10)
+    elif operation.isdigit():
+        return value * 10 + int(operation)
+    else:
+        raise ValueError(f"Invalid {operation=} for {value=}")
+
+
 def handle_operation(raw_ops: str) -> int:
     value = 0
     for raw_op in raw_ops.split():
         operation = raw_op.strip("[]")
-
-        if "->" in operation:
-            a, b = operation.split("->", 1)
-            value = int(str(value).replace(a, b))
-        elif operation.startswith("*"):
-            value = value * int(operation[1:])
-        elif operation.startswith("/"):
-            value = int(value / int(operation[1:]))
-        elif operation == "oct":
-            value = int(f"{value:o}")
-        elif operation == "bksp":
-            value = int(value / 10)
-        elif operation.isdigit():
-            value = value * 10 + int(operation)
-        else:
-            raise ValueError(f"Invalid {raw_op=} for {raw_ops=}")
+        value = apply(operation, value)
     return value
 
 

@@ -81,6 +81,7 @@ def solve(
             break
     visited_distances_corner_1 = bfs_distances(light_ids, corner_1)
 
+    print(f"{corner_ids=}")
     print(f"{corner_0=}, {corner_1=}")
     print(f"{visited_distances_corner_0=}")
     print(f"{visited_distances_corner_1=}")
@@ -93,14 +94,17 @@ def solve(
         light_ids[k].row = math.ceil((d0 + d1 - sq_grid_length + 1) / 2)
         light_ids[k].column = math.ceil((d0 - d1 + sq_grid_length - 1) / 2)
 
-    print(f"{light_ids=}")
+    print(f"{light_ids['1']=}")
+    print(f"{light_ids['2']=}")
+    print(f"{light_ids['3']=}")
 
-    for swap, sign_row, sign_col in product([False, True], [+1, -1], [+1, -1]):
+    for swap, sign_row, sign_col in product([False, True], [1, -1], [1, -1]):
         position_1 = orient(light_ids["1"], swap, sign_row, sign_col)
         shift = (
             known_positions["1"][0] - position_1[0],
             known_positions["1"][1] - position_1[1],
         )
+        print(f"{swap=}, {sign_row=}, {sign_col=}, {shift=}")
 
         ok = True
         for id in ["2", "3"]:
@@ -109,7 +113,9 @@ def solve(
                 position_id[0] + shift[0],
                 position_id[1] + shift[1],
             )
-            ok = shifted_position != known_positions[id]
+            if shifted_position != known_positions[id]:
+                ok = False
+                break
 
         if ok:
             position_target = orient(light_ids[target_id], swap, sign_row, sign_col)

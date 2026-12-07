@@ -8,8 +8,8 @@ from itertools import chain, product
 class LightNode:
     id: str
     connected: set[str]
-    row: int
-    column: int
+    row: int | None
+    column: int | None
 
 
 def bfs_distances(graph: dict[str, LightNode], start: str):
@@ -34,6 +34,8 @@ def bfs_distances(graph: dict[str, LightNode], start: str):
 
 def orient(node: LightNode, swap, sign_row, sign_col):
     (r, c) = node.row, node.column
+    if r is None or c is None:
+        raise ValueError(f"Node {node.id} has no row or column assigned.")
     if swap:
         (r, c) = (c, r)
     return (sign_row * r, sign_col * c)
@@ -49,7 +51,7 @@ def solve(
         from_id = ids[0]
         to_ids = ids[1].split(",")
         if from_id not in light_ids:
-            r, c = known_positions.get(from_id, (-1, -1))
+            r, c = known_positions.get(from_id, (None, None))
             light_ids[from_id] = LightNode(
                 id=from_id, connected=set(to_ids), row=r, column=c
             )
@@ -58,7 +60,7 @@ def solve(
             light_ids[from_id].connected.update(to_ids)
         for id in to_ids:
             if id not in light_ids:
-                r, c = known_positions.get(id, (-1, -1))
+                r, c = known_positions.get(id, (None, None))
                 light_ids[id] = LightNode(id=id, connected={from_id}, row=r, column=c)
             else:
                 light_ids[id].connected.add(from_id)

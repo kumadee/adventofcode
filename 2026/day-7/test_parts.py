@@ -17,10 +17,9 @@ def test_part2():
     assert part2.solve(test_input) == expected_output
 
 
-@pytest.mark.skip(reason="Not yet implemented")
 def test_solve_complete_input_part1():
     input_data = testhelper.read_input_file()
-    assert part1.solve(input_data) == 0
+    assert part1.solve(input_data) == "17845,13930"
 
 
 @pytest.mark.skip(reason="Not yet implemented")

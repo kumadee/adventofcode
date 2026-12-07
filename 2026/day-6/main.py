@@ -13,7 +13,7 @@ def main():
         "2": (29, 59),
         "3": (56, 35),
     }
-    answer = part2.solve(input_data, "2026", known_positions) == ""
+    answer = part2.solve(input_data, "2026", known_positions)
     print(f"Part 2 answer: {answer}")
 
 

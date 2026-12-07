@@ -1,6 +1,5 @@
 import part1
 import part2
-import pytest
 import testhelper
 
 
@@ -26,7 +25,6 @@ def test_solve_complete_input_part1():
     assert part1.solve(input_data) == "1676"
 
 
-@pytest.mark.skip(reason="Not yet implemented")
 def test_solve_complete_input_part2():
     input_data = testhelper.read_input_file()
 
@@ -35,4 +33,4 @@ def test_solve_complete_input_part2():
         "2": (29, 59),
         "3": (56, 35),
     }
-    assert part2.solve(input_data, "2026", known_positions) == ""
+    assert part2.solve(input_data, "2026", known_positions) == "38,52"

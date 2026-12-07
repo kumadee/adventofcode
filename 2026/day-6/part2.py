@@ -1,7 +1,7 @@
 import math
 from collections import deque
 from dataclasses import dataclass
-from itertools import product
+from itertools import chain, product
 
 
 @dataclass
@@ -69,7 +69,7 @@ def solve(
             corners[k] = v
 
     sq_grid_length = int(math.sqrt(len(light_ids)))
-    print(f"{sq_grid_length=}")
+    # print(f"{sq_grid_length=}")
     corner_ids: list[str] = list(corners.keys())
     corner_0 = corner_ids[0]
     visited_distances_corner_0 = bfs_distances(light_ids, corner_0)
@@ -81,22 +81,22 @@ def solve(
             break
     visited_distances_corner_1 = bfs_distances(light_ids, corner_1)
 
-    print(f"{corner_ids=}")
-    print(f"{corner_0=}, {corner_1=}")
-    print(f"{visited_distances_corner_0=}")
-    print(f"{visited_distances_corner_1=}")
+    # print(f"{corner_ids=}")
+    # print(f"{corner_0=}, {corner_1=}")
+    # print(f"{visited_distances_corner_0=}")
+    # print(f"{visited_distances_corner_1=}")
 
     # find row, column for the local grid with corner 0 as origin (0,0)
-    for k in known_positions:
+    for k in chain(known_positions.keys(), [target_id]):
         d0 = visited_distances_corner_0[k]
         d1 = visited_distances_corner_1[k]
 
-        light_ids[k].row = math.ceil((d0 + d1 - sq_grid_length + 1) / 2)
-        light_ids[k].column = math.ceil((d0 - d1 + sq_grid_length - 1) / 2)
+        light_ids[k].row = int((d0 + d1 - sq_grid_length + 1) / 2)
+        light_ids[k].column = int((d0 - d1 + sq_grid_length - 1) / 2)
 
-    print(f"{light_ids['1']=}")
-    print(f"{light_ids['2']=}")
-    print(f"{light_ids['3']=}")
+    # print(f"{light_ids['1']=}")
+    # print(f"{light_ids['2']=}")
+    # print(f"{light_ids['3']=}")
 
     for swap, sign_row, sign_col in product([False, True], [1, -1], [1, -1]):
         position_1 = orient(light_ids["1"], swap, sign_row, sign_col)
@@ -104,7 +104,7 @@ def solve(
             known_positions["1"][0] - position_1[0],
             known_positions["1"][1] - position_1[1],
         )
-        print(f"{swap=}, {sign_row=}, {sign_col=}, {shift=}")
+        # print(f"{swap=}, {sign_row=}, {sign_col=}, {shift=}")
 
         ok = True
         for id in ["2", "3"]:
@@ -113,12 +113,14 @@ def solve(
                 position_id[0] + shift[0],
                 position_id[1] + shift[1],
             )
+            # print(f"{id=}, {position_id=}, {shifted_position=}, {known_positions[id]=}")
             if shifted_position != known_positions[id]:
                 ok = False
                 break
 
         if ok:
             position_target = orient(light_ids[target_id], swap, sign_row, sign_col)
+            # print(f"{target_id=}, {position_target=}, {shift=}")
             light_ids[target_id].row = position_target[0] + shift[0]
             light_ids[target_id].column = position_target[1] + shift[1]
             break

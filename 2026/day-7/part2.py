@@ -34,46 +34,56 @@ class Location:
 
 
 all_locations: dict[str, Location] = {}
-pending: set[str] = set()
+pending: dict[str, dict[str, int]] = {}
 
 
 def follow(location: Location) -> Coordinates:
     print(f"-> {location=}")
     print(f"{pending=}")
-    pending.add(location.id)
+    if location.id not in pending:
+        pending[location.id] = {"shift": 0, "between": 0, "after": 0, "before": 0}
+
     if location.coordinates is not None:
+        pending.pop(location.id, None)
         return location.coordinates
-    elif location.shift is not None:
+
+    if location.shift is not None and pending[location.id]["shift"] < len(
+        location.shift
+    ):
         if len(location.shift) == 0:
             raise ValueError(f"{location=} has no shift filled")
+
         for l in location.shift:
             from_location = all_locations[l.from_location]
             if from_location.coordinates is None and from_location.id not in pending:
-                pending.add(from_location.id)
+                pending[location.id]["shift"] += 1
                 from_location.coordinates = follow(from_location)
-                pending.discard(from_location.id)
                 location.coordinates = Coordinates(
                     x=from_location.coordinates.x + l.dx,
                     y=from_location.coordinates.y + l.dy,
                 )
+                pending[location.id]["shift"] -= 1
         if location.coordinates is None:
             raise ValueError(f"Can't determine coordinates for {location=}")
-        pending.discard(location.id)
+        pending.pop(location.id, None)
         return location.coordinates
-    elif location.between is not None:
+
+    if location.between is not None and pending[location.id]["between"] < 2 * len(
+        location.between
+    ):
         if len(location.between) == 0:
             raise ValueError(f"{location=} has no between filled")
         for l in location.between:
             location_a = all_locations[l.location_a]
             location_b = all_locations[l.location_b]
             if location_a.coordinates is None and location_a.id not in pending:
-                pending.add(location_a.id)
+                pending[location.id]["between"] += 1
                 location_a.coordinates = follow(location_a)
-                pending.discard(location_a.id)
+                pending[location.id]["between"] -= 1
             if location_b.coordinates is None and location_b.id not in pending:
-                pending.add(location_b.id)
+                pending[location.id]["between"] += 1
                 location_b.coordinates = follow(location_b)
-                pending.discard(location_b.id)
+                pending[location.id]["between"] -= 1
             if (
                 location_a.coordinates is not None
                 and location_b.coordinates is not None
@@ -84,22 +94,26 @@ def follow(location: Location) -> Coordinates:
                 )
         if location.coordinates is None:
             raise ValueError(f"Can't determine coordinates for {location=}")
-        pending.discard(location.id)
+        pending.pop(location.id, None)
         return location.coordinates
-    elif location.after is not None:
+
+    if location.after is not None and pending[location.id]["after"] < 2 * len(
+        location.after
+    ):
         if len(location.after) == 0:
             raise ValueError(f"{location=} has no after filled")
         for l in location.after:
             location_a = all_locations[l.location_a]
             location_b = all_locations[l.location_b]
-            if location_a.coordinates is None:
-                pending.add(location_a.id)
+            if location_a.coordinates is None and location_a.id not in pending:
+                pending[location.id]["after"] += 1
                 location_a.coordinates = follow(location_a)
-                pending.discard(location_a.id)
-            if location_b.coordinates is None:
-                pending.add(location_b.id)
+                pending[location.id]["after"] -= 1
+            if location_b.coordinates is None and location_b.id not in pending:
+                pending[location.id]["after"] += 1
                 location_b.coordinates = follow(location_b)
-                pending.discard(location_b.id)
+                pending[location.id]["after"] -= 1
+
             if (
                 location_a.coordinates is not None
                 and location_b.coordinates is not None
@@ -110,22 +124,25 @@ def follow(location: Location) -> Coordinates:
                 )
         if location.coordinates is None:
             raise ValueError(f"Can't determine coordinates for {location=}")
-        pending.discard(location.id)
+        pending.pop(location.id, None)
         return location.coordinates
-    elif location.before is not None:
+
+    if location.before is not None and pending[location.id]["before"] < 2 * len(
+        location.before
+    ):
         if len(location.before) == 0:
             raise ValueError(f"{location=} has no before filled")
         for l in location.before:
             location_a = all_locations[l.location_a]
             location_b = all_locations[l.location_b]
-            if location_a.coordinates is None:
-                pending.add(location_a.id)
+            if location_a.coordinates is None and location_a.id not in pending:
+                pending[location.id]["before"] += 1
                 location_a.coordinates = follow(location_a)
-                pending.discard(location_a.id)
-            if location_b.coordinates is None:
-                pending.add(location_b.id)
+                pending[location.id]["before"] -= 1
+            if location_b.coordinates is None and location_b.id not in pending:
+                pending[location.id]["before"] += 1
                 location_b.coordinates = follow(location_b)
-                pending.discard(location_b.id)
+                pending[location.id]["before"] -= 1
             if (
                 location_a.coordinates is not None
                 and location_b.coordinates is not None
@@ -136,7 +153,7 @@ def follow(location: Location) -> Coordinates:
                 )
         if location.coordinates is None:
             raise ValueError(f"Can't determine coordinates for {location=}")
-        pending.discard(location.id)
+        pending.pop(location.id, None)
         return location.coordinates
     else:
         raise ValueError(f"Can't follow {location=}")

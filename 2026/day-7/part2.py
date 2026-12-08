@@ -38,8 +38,6 @@ pending: dict[str, dict[str, int]] = {}
 
 
 def follow(location: Location) -> Coordinates:
-    print(f"-> {location=}")
-    print(f"{pending=}")
     if location.id not in pending:
         pending[location.id] = {"shift": 0, "between": 0, "after": 0, "before": 0}
 
@@ -58,15 +56,16 @@ def follow(location: Location) -> Coordinates:
             if from_location.coordinates is None and from_location.id not in pending:
                 pending[location.id]["shift"] += 1
                 from_location.coordinates = follow(from_location)
+                pending[location.id]["shift"] -= 1
+            if from_location.coordinates is not None:
                 location.coordinates = Coordinates(
                     x=from_location.coordinates.x + l.dx,
                     y=from_location.coordinates.y + l.dy,
                 )
-                pending[location.id]["shift"] -= 1
-        if location.coordinates is None:
-            raise ValueError(f"Can't determine coordinates for {location=}")
-        pending.pop(location.id, None)
-        return location.coordinates
+                break
+        if location.coordinates is not None:
+            pending.pop(location.id, None)
+            return location.coordinates
 
     if location.between is not None and pending[location.id]["between"] < 2 * len(
         location.between
@@ -92,10 +91,10 @@ def follow(location: Location) -> Coordinates:
                     x=int((location_a.coordinates.x + location_b.coordinates.x) / 2),
                     y=int((location_a.coordinates.y + location_b.coordinates.y) / 2),
                 )
-        if location.coordinates is None:
-            raise ValueError(f"Can't determine coordinates for {location=}")
-        pending.pop(location.id, None)
-        return location.coordinates
+                break
+        if location.coordinates is not None:
+            pending.pop(location.id, None)
+            return location.coordinates
 
     if location.after is not None and pending[location.id]["after"] < 2 * len(
         location.after
@@ -122,10 +121,10 @@ def follow(location: Location) -> Coordinates:
                     x=(2 * location_a.coordinates.x - location_b.coordinates.x),
                     y=(2 * location_a.coordinates.y - location_b.coordinates.y),
                 )
-        if location.coordinates is None:
-            raise ValueError(f"Can't determine coordinates for {location=}")
-        pending.pop(location.id, None)
-        return location.coordinates
+                break
+        if location.coordinates is not None:
+            pending.pop(location.id, None)
+            return location.coordinates
 
     if location.before is not None and pending[location.id]["before"] < 2 * len(
         location.before
@@ -151,15 +150,16 @@ def follow(location: Location) -> Coordinates:
                     x=(2 * location_a.coordinates.x - location_b.coordinates.x),
                     y=(2 * location_a.coordinates.y - location_b.coordinates.y),
                 )
-        if location.coordinates is None:
-            raise ValueError(f"Can't determine coordinates for {location=}")
-        pending.pop(location.id, None)
-        return location.coordinates
-    else:
-        raise ValueError(f"Can't follow {location=}")
+                break
+        if location.coordinates is not None:
+            pending.pop(location.id, None)
+            return location.coordinates
+
+    # print(f"{pending=}")
+    raise ValueError(f"Can't follow {location=}")
 
 
-def solve(data: tuple[str, ...]) -> str:
+def solve(data: tuple[str, ...], target_loc: str) -> str:
     for line in data:
         match line.split():
             case [loc_id, "is", "at", coordinates]:
@@ -228,6 +228,17 @@ def solve(data: tuple[str, ...]) -> str:
 
             case _:
                 raise ValueError(f"Unknown value of {line=}")
-    # for loc in all_locations.values():
-    #    print(loc)
-    return follow(all_locations["X"]).print()
+    for loc in all_locations.values():
+        if loc.coordinates is None:
+            try:
+                follow(loc)
+            except ValueError as e:
+                print(f"Error following {loc=}: {e}")
+
+    result = all_locations[target_loc].coordinates
+    if result is None:
+        for loc in all_locations.values():
+            print(f"{loc=}")
+        print(f"{pending=}")
+        raise ValueError(f"Could not find coordinates for {target_loc=}")
+    return result.print()

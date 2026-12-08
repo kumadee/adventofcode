@@ -62,7 +62,7 @@ def follow(location: Location) -> Coordinates:
         raise ValueError(f"Can't follow {location=}")
 
 
-def solve(data: tuple[str, ...]) -> str:
+def solve(data: tuple[str, ...], target_loc: str) -> str:
     for line in data:
         match line.split():
             case [location, "is", "at", coordinates]:
@@ -83,4 +83,4 @@ def solve(data: tuple[str, ...]) -> str:
                 )
             case _:
                 raise ValueError(f"Unknown value of {line=}")
-    return follow(all_locations["SHOVEL"]).print()
+    return follow(all_locations[target_loc]).print()

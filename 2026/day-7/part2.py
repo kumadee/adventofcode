@@ -16,6 +16,9 @@ def solve(data: tuple[str, ...], target_id: str) -> str:
         return locations[location_id]
 
     for line in data:
+        x: int
+        y: int
+        expression: Symbol
         match line.split():
             case [location_id, "is", "at", coordinates]:
                 x, y = map(int, coordinates.split(","))
@@ -26,9 +29,7 @@ def solve(data: tuple[str, ...], target_id: str) -> str:
             case [location_id, "is", "between", first_id, "and", second_id]:
                 x, y = 0, 0
                 expression = (
-                    2 * variable(location_id)
-                    - variable(first_id)
-                    - variable(second_id)
+                    2 * variable(location_id) - variable(first_id) - variable(second_id)
                 )
             case _:
                 raise ValueError(f"Unknown value of {line=}")

@@ -21,7 +21,6 @@ def test_solve_complete_input_part1():
     assert part1.solve(input_data, "SHOVEL") == "17845,13930"
 
 
-@pytest.mark.skip(reason="Not yet implemented")
 def test_solve_complete_input_part2():
     input_data = testhelper.read_input_file()
-    assert part2.solve(input_data, "X") == ""
+    assert part2.solve(input_data, "X") == "11957,19491"

@@ -5,12 +5,12 @@ def sum_of_n(n: int) -> int:
 def get_step_num_for(seed_len: int, position: int) -> int:
     if position < 0:
         raise ValueError(f"{position=} is less than 0.")
-    if len(str(position)) > seed_len:
+    if len(str(position)) >= seed_len:
         # This is a mathematical formula to find the step number for a given position.
         # The formula is derived from the quadratic equation n^2 + n - 2*position = 0, which gives us the step number n for a given position.
         # It is larger by 1 or 2 steps for small positions.
         return int((-1 + (1 + 8 * position) ** 0.5) // 2) + 1
-    n = 1
+    n = int((-1 + (1 + 8 * (position - seed_len)) ** 0.5) // 2)
     while seed_len + sum_of_n(n) < position:
         n += 1
     return n
@@ -40,10 +40,9 @@ def solve(data: tuple[str, ...]) -> str:
     password = ""
     for k in range(password_length):
         curr_pos = password_start + k
-        print(f"{curr_pos=}, {password=}")
         while curr_pos > len(seed):
             n = get_step_num_for(len(seed), curr_pos)
-            print(f"{curr_pos=}, {n=}")
+            # print(f"{curr_pos=}, {n=}")
             length_before = len(seed) + (n - 1) * n // 2
             k = curr_pos - length_before - 1
             curr_pos = 2 * n - 1 - k

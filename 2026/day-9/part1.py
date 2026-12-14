@@ -113,10 +113,13 @@ def repair_board(board: Mainboard) -> Mainboard:
             if col == "."
         ]
     )
-    while len(work_queue) > 0:
-        (x, y) = work_queue.popleft()
+    while work_queue:
+        x, y = work_queue.popleft()
+        if damaged_board[y][x] != ".":
+            continue
+
         result = eval_tile(x, y)
-        if result in {".", None}:
+        if result == ".":
             continue
         damaged_board[y][x] = result
         # get its remaining unfixed neighbours

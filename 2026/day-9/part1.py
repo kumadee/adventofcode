@@ -29,112 +29,90 @@ def find_time_to_print(board: Mainboard) -> int:
 def repair_board(board: Mainboard) -> Mainboard:
     damaged_board = tuple([list(r) for r in board])
 
-    UP_TRACES = frozenset(("|", "L", "J"))
-    DOWN_TRACES = frozenset(("|", "F", "7"))
-    LEFT_TRACES = frozenset(("-", "J", "7"))
-    RIGHT_TRACES = frozenset(("-", "F", "L"))
-    GOOD_TRACES = UP_TRACES.union(DOWN_TRACES).union(LEFT_TRACES).union(RIGHT_TRACES)
-    DAMAGED_TRACE = frozenset({"."})
-
-    def eval_tile(x: int, y: int) -> str:
-        up_trace: str | None = damaged_board[y - 1][x] if y - 1 >= 0 else None
-        up: bool = up_trace in DOWN_TRACES.union(DAMAGED_TRACE)
-
-        down_trace: str | None = (
-            damaged_board[y + 1][x] if y + 1 < len(damaged_board) else None
-        )
-        down: bool = down_trace in UP_TRACES.union(DAMAGED_TRACE)
-
-        left_trace: str | None = damaged_board[y][x - 1] if x - 1 >= 0 else None
-        left: bool = left_trace in RIGHT_TRACES.union(DAMAGED_TRACE)
-
-        right_trace: str | None = (
-            damaged_board[y][x + 1] if x + 1 < len(damaged_board) else None
-        )
-        right: bool = right_trace in LEFT_TRACES.union(DAMAGED_TRACE)
-
-        # print(f"({x},{y}) {damaged_board[y]=} {up=}, {down=}, {left=}, {right=}")
-
-        if (
-            up
-            and down
-            and (
-                {up_trace, down_trace}.issubset(GOOD_TRACES) or (not left and not right)
-            )
-        ):
-            return next(iter(UP_TRACES.intersection(DOWN_TRACES)))
-        if (
-            up
-            and left
-            and (
-                {up_trace, left_trace}.issubset(GOOD_TRACES) or (not down and not right)
-            )
-        ):
-            return next(iter(UP_TRACES.intersection(LEFT_TRACES)))
-        if (
-            up
-            and right
-            and (
-                {up_trace, right_trace}.issubset(GOOD_TRACES) or (not down and not left)
-            )
-        ):
-            return next(iter(UP_TRACES.intersection(RIGHT_TRACES)))
-        if (
-            down
-            and left
-            and (
-                {down_trace, left_trace}.issubset(GOOD_TRACES) or (not up and not right)
-            )
-        ):
-            return next(iter(DOWN_TRACES.intersection(LEFT_TRACES)))
-        if (
-            down
-            and right
-            and (
-                {down_trace, right_trace}.issubset(GOOD_TRACES) or (not up and not left)
-            )
-        ):
-            return next(iter(DOWN_TRACES.intersection(RIGHT_TRACES)))
-        if (
-            left
-            and right
-            and (
-                {left_trace, right_trace}.issubset(GOOD_TRACES) or (not up and not down)
-            )
-        ):
-            return next(iter(LEFT_TRACES.intersection(RIGHT_TRACES)))
-        return "."
-
-    work_queue: deque[tuple[int, int]] = deque(
-        [
-            (x, y)
-            for y, row in enumerate(board)
-            for x, col in enumerate(row)
-            if col == "."
-        ]
+    TRACE_PORTS = {
+        "|": frozenset("UD"),
+        "-": frozenset("LR"),
+        "F": frozenset("DR"),
+        "7": frozenset("DL"),
+        "L": frozenset("UR"),
+        "J": frozenset("UL"),
+    }
+    DIRECTIONS = (
+        ("U", -1, 0, "D"),
+        ("D", 1, 0, "U"),
+        ("L", 0, -1, "R"),
+        ("R", 0, 1, "L"),
     )
-    while work_queue:
+
+    def eval_tile(x: int, y: int) -> str | None:
+        required_ports: set[str] = set()
+        forbidden_ports: set[str] = set()
+
+        for port, dy, dx, neighbor_port in DIRECTIONS:
+            neighbor_y = y + dy
+            neighbor_x = x + dx
+            if not (0 <= neighbor_y < len(damaged_board)) or not (
+                0 <= neighbor_x < len(damaged_board[neighbor_y])
+            ):
+                forbidden_ports.add(port)
+                continue
+
+            neighbor = damaged_board[neighbor_y][neighbor_x]
+            if neighbor == "#":
+                forbidden_ports.add(port)
+            elif neighbor == ".":
+                continue
+            elif neighbor_port in TRACE_PORTS[neighbor]:
+                required_ports.add(port)
+            else:
+                forbidden_ports.add(port)
+
+        candidates = [
+            shape
+            for shape, ports in TRACE_PORTS.items()
+            if required_ports.issubset(ports) and ports.isdisjoint(forbidden_ports)
+        ]
+
+        if len(candidates) == 0:
+            raise ValueError(f"No valid trace shape at ({x}, {y})")
+        if len(candidates) == 1:
+            return candidates[0]
+        return None
+
+    queued = [bytearray(len(row)) for row in damaged_board]
+    work_queue: deque[tuple[int, int]] = deque()
+    for y, row in enumerate(damaged_board):
+        for x, tile in enumerate(row):
+            if tile == ".":
+                work_queue.append((x, y))
+                queued[y][x] = 1
+
+    while len(work_queue) > 0:
         x, y = work_queue.popleft()
+        queued[y][x] = 0
         if damaged_board[y][x] != ".":
             continue
 
         result = eval_tile(x, y)
-        if result == ".":
+        if result is None:
             continue
         damaged_board[y][x] = result
         # get its remaining unfixed neighbours
         # and add to the work queue.
-        if y - 1 >= 0 and damaged_board[y - 1][x] == ".":
-            work_queue.append((x, y - 1))
+        for _, dy, dx, _ in DIRECTIONS:
+            neighbor_y = y + dy
+            neighbor_x = x + dx
+            if not (0 <= neighbor_y < len(damaged_board)) or not (
+                0 <= neighbor_x < len(damaged_board[neighbor_y])
+            ):
+                continue
 
-        if y + 1 < len(damaged_board) and damaged_board[y + 1][x] == ".":
-            work_queue.append((x, y + 1))
-
-        if x - 1 >= 0 and damaged_board[y][x - 1] == ".":
-            work_queue.append((x - 1, y))
-
-        if x + 1 < len(damaged_board) and damaged_board[y][x + 1] == ".":
-            work_queue.append((x + 1, y))
+            if (
+                damaged_board[neighbor_y][neighbor_x] == "."
+                and queued[neighbor_y][neighbor_x] == 0
+            ):
+                work_queue.append((neighbor_x, neighbor_y))
+                queued[neighbor_y][neighbor_x] = 1
 
     repaired_board = tuple("".join(row) for row in damaged_board)
     return repaired_board

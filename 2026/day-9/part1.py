@@ -117,6 +117,12 @@ def repair_board(board: Mainboard) -> Mainboard:
     return repaired_board
 
 
-def solve(data: Mainboard) -> int:
+def render_board(board: Mainboard) -> None:
+    print("\n".join(board))
+
+
+def solve(data: Mainboard, show: bool = False) -> int:
     fixed_board = repair_board(data)
+    if show:
+        render_board(fixed_board)
     return find_time_to_print(fixed_board)

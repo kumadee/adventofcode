@@ -104,7 +104,7 @@ def repair_board(board: Mainboard) -> Mainboard:
         return None
 
     for _ in range(20):
-        for y, row in enumerate(board):
+        for y, row in enumerate(damaged_board):
             for x, column in enumerate(row):
                 result = None
                 if column == ".":

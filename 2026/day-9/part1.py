@@ -34,7 +34,7 @@ def repair_board(board: Mainboard) -> Mainboard:
     GOOD_TRACES = UP_TRACES.union(DOWN_TRACES).union(LEFT_TRACES).union(RIGHT_TRACES)
     DAMAGED_TRACE = frozenset({"."})
 
-    def eval_tile(x: int, y: int) -> str | None:
+    def eval_tile(x: int, y: int) -> str:
         up_trace: str | None = damaged_board[y - 1][x] if y - 1 >= 0 else None
         up: bool = up_trace in DOWN_TRACES.union(DAMAGED_TRACE)
 
@@ -101,17 +101,27 @@ def repair_board(board: Mainboard) -> Mainboard:
             )
         ):
             return next(iter(LEFT_TRACES.intersection(RIGHT_TRACES)))
-        return None
+        return "."
 
-    for _ in range(20):
+    max_iterations = 50
+    i = 0
+    while True:
+        if i > max_iterations:
+            raise StopIteration(f"{i=} Max iteration limit reached.")
+        i += 1
+        changed_tile_count = 0
         for y, row in enumerate(damaged_board):
             for x, column in enumerate(row):
-                result = None
-                if column == ".":
-                    result = eval_tile(x, y)
-                if result is None:
-                    result = column
+                if column != ".":
+                    continue
+                result = eval_tile(x, y)
+                if result in {".", None}:
+                    continue
                 damaged_board[y][x] = result
+                changed_tile_count += 1
+        if changed_tile_count == 0:
+            print(f"After {i=} no more changes in board.")
+            break
 
     repaired_board = tuple("".join(row) for row in damaged_board)
     return repaired_board

@@ -7,15 +7,15 @@ import testhelper
 @pytest.mark.parametrize(
     ("damaged_board", "fixed_board", "time_to_print"), testhelper.small_input_data()
 )
-def test_part1(damaged_board, fixed_board, time_to_print):
-    assert part1.solve(damaged_board) == time_to_print
+def test_part1_time_to_print(damaged_board, fixed_board, time_to_print):
+    assert part1.find_time_to_print(fixed_board) == time_to_print
 
 
 @pytest.mark.parametrize(
     ("damaged_board", "fixed_board", "time_to_print"), testhelper.small_input_data()
 )
-def test_part1_repair_board(damaged_board, fixed_board):
-    assert part1.solve(damaged_board) == fixed_board
+def test_part1_repair_board(damaged_board, fixed_board, time_to_print):
+    assert part1.repair_board(damaged_board) == fixed_board
 
 
 @pytest.mark.skip(reason="Not yet implemented")

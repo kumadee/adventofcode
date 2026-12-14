@@ -1,3 +1,5 @@
+from collections import deque
+
 type Mainboard = tuple[str, ...]
 
 
@@ -103,25 +105,33 @@ def repair_board(board: Mainboard) -> Mainboard:
             return next(iter(LEFT_TRACES.intersection(RIGHT_TRACES)))
         return "."
 
-    max_iterations = 50
-    i = 0
-    while True:
-        if i > max_iterations:
-            raise StopIteration(f"{i=} Max iteration limit reached.")
-        i += 1
-        changed_tile_count = 0
-        for y, row in enumerate(damaged_board):
-            for x, column in enumerate(row):
-                if column != ".":
-                    continue
-                result = eval_tile(x, y)
-                if result in {".", None}:
-                    continue
-                damaged_board[y][x] = result
-                changed_tile_count += 1
-        if changed_tile_count == 0:
-            print(f"After {i=} no more changes in board.")
-            break
+    work_queue: deque[tuple[int, int]] = deque(
+        [
+            (x, y)
+            for y, row in enumerate(board)
+            for x, col in enumerate(row)
+            if col == "."
+        ]
+    )
+    while len(work_queue) > 0:
+        (x, y) = work_queue.popleft()
+        result = eval_tile(x, y)
+        if result in {".", None}:
+            continue
+        damaged_board[y][x] = result
+        # get its remaining unfixed neighbours
+        # and add to the work queue.
+        if y - 1 >= 0 and damaged_board[y - 1][x] == ".":
+            work_queue.append((x, y - 1))
+
+        if y + 1 < len(damaged_board) and damaged_board[y + 1][x] == ".":
+            work_queue.append((x, y + 1))
+
+        if x - 1 >= 0 and damaged_board[y][x - 1] == ".":
+            work_queue.append((x - 1, y))
+
+        if x + 1 < len(damaged_board) and damaged_board[y][x + 1] == ".":
+            work_queue.append((x + 1, y))
 
     repaired_board = tuple("".join(row) for row in damaged_board)
     return repaired_board
